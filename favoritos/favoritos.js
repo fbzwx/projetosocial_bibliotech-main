@@ -1,17 +1,14 @@
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.x.x/firebase-auth.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.x.x/firebase-firestore.js";
+import { db, auth } from "../firebase/firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-// Inicializações do Firebase (certifique-se de que o seu app do Firebase já foi inicializado acima ou antes deste script)
-const db = getFirestore();
-const auth = getAuth();
-
-// Começa com os livros estáticos (certifique-se de que 'livrosData' existe ou remova caso use 100% Firebase)
-let livrosCompleto = typeof livrosData !== 'undefined' ? [...livrosData] : []; 
+// Lista que vai guardar os livros reunidos (conforme seu padrão do catálogo)
+let livrosCompleto = [];
 
 // 1. MONITOR DE AUTENTICAÇÃO DO USUÁRIO
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    // Atualiza a foto e o nome do usuário na sidebar (HTML fornecido)
+    // Atualiza os dados do usuário na barra lateral
     const fotoUsuario = document.getElementById("fotoUsuario");
     const nomeUsuario = document.getElementById("nomeUsuario");
     
@@ -29,22 +26,22 @@ onAuthStateChanged(auth, (user) => {
 // 2. FUNÇÃO PRINCIPAL DE CARREGAMENTO E FILTRO
 async function carregarTodosOsLivrosEFiltrarFavoritos(user) {
   try {
-    // Busca os livros dinâmicos gerados no painel ADM para complementar a lista
+    // Limpa a lista para evitar duplicados caso a função rode mais de uma vez
+    livrosCompleto = [];
+
+    // Busca os livros dinâmicos gerados no painel ADM
     const querySnapshot = await getDocs(collection(db, "livros"));
     querySnapshot.forEach((docSnap) => {
       const data = docSnap.data();
-      // Evita duplicados adicionando à lista de verificação
-      if (!livrosCompleto.some((l) => l.id === docSnap.id)) {
-        livrosCompleto.push({
-          id: docSnap.id,
-          titulo: data.titulo,
-          autor: data.autor,
-          categoria: data.categoria,
-          capa: data.capaUrl || "../capa_livros/placeholder.jpg",
-          pdf: data.pdfUrl || "",
-          descricao: data.descricao || "",
-        });
-      }
+      livrosCompleto.push({
+        id: docSnap.id,
+        titulo: data.titulo,
+        autor: data.autor,
+        categoria: data.categoria,
+        capa: data.capaUrl || "../capa_livros/placeholder.jpg",
+        pdf: data.pdfUrl || "",
+        descricao: data.descricao || "",
+      });
     });
 
     // Busca a lista de IDs favoritados do usuário autenticado
@@ -52,7 +49,7 @@ async function carregarTodosOsLivrosEFiltrarFavoritos(user) {
     const idsFavoritos = [];
     favSnapshot.forEach((d) => idsFavoritos.push(d.id));
 
-    // Filtra a lista mestre contendo tanto os fixos quanto os novos criados no ADM
+    // Filtra a lista mestre contendo apenas os que o usuário favoritou
     const livrosFavoritadosParaExibir = livrosCompleto.filter((livro) =>
       idsFavoritos.includes(livro.id)
     );
@@ -60,20 +57,21 @@ async function carregarTodosOsLivrosEFiltrarFavoritos(user) {
     // Envia essa lista filtrada para renderizar na tela
     renderFavoritos(livrosFavoritadosParaExibir);
   } catch (error) {
-    console.error("Erro ao sincronizar favoritos dinâmicos:", error);
+    console.error("Erro ao sincronizar favoritos:", error);
     // Em caso de erro, remove o loading para não travar a tela infinitamente
-    document.getElementById("loading").style.display = "none";
+    const loading = document.getElementById("loading");
+    if (loading) loading.style.display = "none";
   }
 }
 
-// 3. FUNÇÃO QUE DESENHA OS LIVROS NO HTML (O que estava faltando)
+// 3. FUNÇÃO QUE DESENHA OS LIVROS NO HTML
 function renderFavoritos(livros) {
   const grid = document.getElementById("grid");
   const loading = document.getElementById("loading");
   const vazio = document.getElementById("vazio");
   const contagem = document.getElementById("contagem");
 
-  // O SEGREDO: Esconde o estado de carregamento assim que os dados chegam
+  // Esconde o estado de carregamento assim que os dados chegam
   if (loading) loading.style.display = "none";
 
   // Atualiza o contador de livros da toolbar
@@ -81,18 +79,24 @@ function renderFavoritos(livros) {
 
   // Se a lista de favoritos estiver vazia
   if (livros.length === 0) {
-    if (vazio) vazio.style.display = "block"; // Exibe o Empty State do seu HTML
+    if (vazio) vazio.style.display = "block"; // Exibe o seu container de Nenhum Favorito
     if (grid) grid.innerHTML = "";
     return;
   }
 
-  // Se houver favoritos, esconde o vazio e renderiza os cards
+  // Se houver favoritos, esconde a mensagem de vazio e renderiza os cards
   if (vazio) vazio.style.display = "none";
 
   if (grid) {
+    // Classes de mapeamento de badges de acordo com o seu CSS corporativo
+    const badgeClasses = {
+      conto: "badge-conto",
+      romance: "badge-romance",
+      realismo: "badge-realismo"
+    };
+
     grid.innerHTML = livros.map((livro) => {
-      // Define a badge de categoria baseado no seu CSS
-      const classeBadge = `badge-${livro.categoria ? livro.categoria.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : 'realismo'}`;
+      const classeBadge = badgeClasses[livro.categoria?.toLowerCase()] || "badge-realismo";
 
       return `
         <div class="book-card" onclick="abrirModal(${JSON.stringify(livro).replace(/"/g, '&quot;')})">
@@ -120,7 +124,7 @@ function renderFavoritos(livros) {
   }
 }
 
-// 4. LÓGICA DO MODAL (Para funcionar ao clicar no card)
+// 4. LÓGICA DO MODAL (Igual ao que você usa nas outras telas para manter o comportamento)
 window.abrirModal = function(livro) {
   const backdrop = document.getElementById("modalBackdrop");
   document.getElementById("mTitle").innerText = livro.titulo;
@@ -129,28 +133,41 @@ window.abrirModal = function(livro) {
   document.getElementById("mDesc").innerText = livro.descricao || "Nenhuma descrição disponível.";
   
   const badge = document.getElementById("mBadge");
-  badge.innerText = livro.categoria || "Geral";
-  badge.className = `category-badge badge-${livro.categoria ? livro.categoria.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : 'realismo'}`;
+  if (badge) {
+    const badgeClasses = {
+      conto: "badge-conto",
+      romance: "badge-romance",
+      realismo: "badge-realismo"
+    };
+    badge.innerText = livro.categoria || "Geral";
+    badge.className = `category-badge ${badgeClasses[livro.categoria?.toLowerCase()] || 'badge-realismo'}`;
+  }
 
   const imgCover = document.getElementById("mCover");
   const fallbackCover = document.getElementById("mCoverFallback");
-  imgCover.src = livro.capa;
-  imgCover.style.display = 'block';
-  fallbackCover.style.display = 'none';
+  if (imgCover && fallbackCover) {
+    imgCover.src = livro.capa;
+    imgCover.style.display = 'block';
+    fallbackCover.style.display = 'none';
+  }
 
   const pdfLink = document.getElementById("mPdfLink");
-  if (livro.pdf) {
-    pdfLink.href = livro.pdf;
-    pdfLink.style.display = "inline-flex";
-  } else {
-    pdfLink.style.display = "none";
+  if (pdfLink) {
+    if (livro.pdf && livro.pdf !== "#" && livro.pdf !== "") {
+      pdfLink.href = livro.pdf;
+      pdfLink.style.display = "inline-flex";
+    } else {
+      pdfLink.style.display = "none";
+    }
   }
 
   backdrop.classList.add("open");
+  document.body.style.overflow = "hidden";
 }
 
 window.fecharModal = function() {
   document.getElementById("modalBackdrop").classList.remove("open");
+  document.body.style.overflow = "";
 }
 
 // 5. LÓGICA DO LOGOUT

@@ -1,4 +1,4 @@
-import { auth, db } from "../firebase.js"; // IMPORTAÇÃO LIMPA DO CONFIG ORIGINAL
+import { auth, db } from "../firebase/firebase.js"; // IMPORTAÇÃO LIMPA DO CONFIG ORIGINAL
 import {
   collection,
   getDocs,
@@ -115,6 +115,22 @@ async function escutarColecoes() {
   }
 }
 
+function renderLivros(listaDeLivros) {
+  // 1. Atualiza o contador com o total de livros filtrados ou gerais
+  const contadorEl = document.getElementById("totalLivros") || document.getElementById("statTotalLivros");
+  if (contadorEl) {
+    contadorEl.textContent = listaDeLivros.length;
+  }
+
+  const container = document.getElementById("seuContainerDeLivros");
+  if (!container) return;
+  container.innerHTML = ""; 
+  
+  listaDeLivros.forEach(livro => {
+     // ... renderização dos cards ou linhas da tabela
+  });
+}
+
 // --- ANÚNCIOS / COMUNICADOS ---
 async function renderizarAnuncios() {
   const container = document.getElementById("listaAnuncios");
@@ -225,23 +241,23 @@ window.salvarLivro = async function () {
       pdfUrl = await getDownloadURL(snap.ref);
     }
 
-    const livroDados = {
+    const libroDados = {
       titulo,
       autor,
       categoria,
       descricao,
     };
 
-    if (capaUrl) livroDados.capa = capaUrl;
-    if (pdfUrl) livroDados.pdf = pdfUrl;
+    if (capaUrl) libroDados.capa = capaUrl;
+    if (pdfUrl) libroDados.pdf = pdfUrl;
 
     if (livroEmEdicaoId) {
-      await updateDoc(doc(db, "livros", livroEmEdicaoId), livroDados);
+      await updateDoc(doc(db, "livros", livroEmEdicaoId), libroDados);
       mostrarToast("Livro atualizado com sucesso!");
     } else {
-      if (!capaUrl) livroDados.capa = "";
-      if (!pdfUrl) livroDados.pdf = "";
-      await addDoc(collection(db, "livros"), livroDados);
+      if (!capaUrl) libroDados.capa = "";
+      if (!pdfUrl) libroDados.pdf = "";
+      await addDoc(collection(db, "livros"), libroDados);
       mostrarToast("Novo livro adicionado ao catálogo!");
     }
 
@@ -255,15 +271,15 @@ window.salvarLivro = async function () {
 };
 
 window.abrirEditarLivro = function (id) {
-  const livro = todosLivros.find((l) => l.id === id);
-  if (!livro) return;
+  const libro = todosLivros.find((l) => l.id === id);
+  if (!libro) return;
 
   livroEmEdicaoId = id;
   document.getElementById("modalLivroTitulo").textContent = "Editar Livro";
-  document.getElementById("livTitulo").value = livro.titulo;
-  document.getElementById("livAutor").value = livro.autor;
-  document.getElementById("livCategoria").value = livro.categoria || "romance";
-  document.getElementById("livDescricao").value = livro.descricao || "";
+  document.getElementById("livTitulo").value = libro.titulo;
+  document.getElementById("livAutor").value = libro.autor;
+  document.getElementById("livCategoria").value = libro.categoria || "romance";
+  document.getElementById("livDescricao").value = libro.descricao || "";
 
   abrirModal("modalLivro");
 };
@@ -282,6 +298,13 @@ window.deletarLivro = async function (id) {
 
 function renderizarListaLivros() {
   const tbody = document.getElementById("tbodyLivros");
+  
+  // Atualiza o contador de texto "X livros" se ele existir na página
+  const contagemLivros = document.getElementById("contagemLivros");
+  if (contagemLivros) {
+    contagemLivros.textContent = `${todosLivros.length} livros`;
+  }
+
   if (!tbody) return;
 
   tbody.innerHTML = "";
@@ -413,7 +436,8 @@ window.filtrarEmprestimos = function (status) {
 
 // --- CONTADORES DO DASHBOARD ---
 function renderizarContadores() {
-  const statLivros = document.getElementById("statTotalLivros");
+  // Procura por 'statTotalLivros' ou pelo ID alternativo 'totalLivros'
+  const statLivros = document.getElementById("statTotalLivros") || document.getElementById("totalLivros");
   const statPendentes = document.getElementById("statPedidosPendentes");
   const statAtivos = document.getElementById("statEmprestimosAtivos");
   const statAtraso = document.getElementById("statAtrasos");
@@ -453,7 +477,7 @@ function renderRecentesDashboard() {
 
   if (recentes.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="5" class=\"empty-row\">Nenhuma requisição na fila.</td></tr>';
+      '<tr><td colspan="5" class="empty-row">Nenhuma requisição na fila.</td></tr>';
     return;
   }
 

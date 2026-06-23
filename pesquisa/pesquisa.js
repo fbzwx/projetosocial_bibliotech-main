@@ -1,10 +1,10 @@
 import { auth, db } from "../firebase/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
-  doc, setDoc, deleteDoc, getDoc, collection, getDocs
+  doc, setDoc, deleteDoc, getDoc, collection, getDocs, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-// ── DATA ── (Mudado para LET para permitir a inserção dos novos livros do banco)
+// ── DATA ──
 let livros = [
   { id: "relogio-de-ouro", titulo: "Relógio de Ouro", autor: "Machado de Assis", categoria: "conto", capa: "../capa_livros/relogio.jpg", pdf: "../livros/relogio-de-ouro-completo.pdf", descricao: "Relógio de Ouro, de Machado de Assis, narra a história de Luís Negreiros, um homem que recebe misteriosamente um relógio de ouro sem saber quem o enviou. Intrigado e desconfiado, ele começa a suspeitar que o presente possa ter alguma relação com sua esposa, Clarinha, o que gera tensão e dúvidas dentro do casamento.", emoji: "⌚" },
   { id: "senhora", titulo: "Senhora", autor: "José de Alencar", categoria: "romance", capa: "../capa_livros/senhora.jpg", pdf: "../livros/senhora.pdf", descricao: "Senhora, de José de Alencar, é um romance que conta a história de Aurélia Camargo, uma jovem pobre que se apaixona por Fernando Seixas, um homem ambicioso e interesseiro. Após ser rejeitada por Fernando, Aurélia herda uma grande fortuna e decide se vingar.", emoji: "👑" },
@@ -18,14 +18,11 @@ let livros = [
 
 const badgeClasses = { romance: "badge-romance", conto: "badge-conto", realismo: "badge-realismo", regionalismo: "badge-regionalismo" };
 
-// ── MAPEAMENTO SEGURO DAS PROPRIEDADES DO FIRESTORE (capaUrl -> capa, pdfUrl -> pdf) ──
 async function carregarLivrosDoBanco() {
   try {
     const querySnapshot = await getDocs(collection(db, "livros"));
     querySnapshot.forEach((docSnap) => {
       const dados = docSnap.data();
-      
-      // Evita duplicar livros na lista caso a função seja chamada novamente
       if (!livros.some(l => l.id === docSnap.id)) {
         livros.push({
           id: docSnap.id,
@@ -51,7 +48,6 @@ onAuthStateChanged(auth, async (user) => {
     const foto = document.getElementById("fotoUsuario");
     if (user.photoURL) foto.src = user.photoURL;
     
-    // Aguarda carregar os livros remotos antes de processar os favoritos
     await carregarLivrosDoBanco();
     await carregarFavoritos();
   } else {
@@ -59,7 +55,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// ── RENDER CARD CORRIGIDO (Com clique JavaScript direto via window.open) ──
+// ── RENDER CARD ──
 function criarCard(livro, favoritosSet) {
   const isFav = favoritosSet.has(livro.id);
   const div = document.createElement("div");
@@ -68,11 +64,9 @@ function criarCard(livro, favoritosSet) {
   div.dataset.autor = livro.autor.toLowerCase();
   div.dataset.cat = livro.categoria;
 
-  // Verifica se o PDF existe e é válido
   const temPdf = livro.pdf && livro.pdf !== "#" && livro.pdf !== "";
   const desabilitarEstilo = temPdf ? "" : 'style="opacity: 0.5; cursor: not-allowed;"';
   
-  // Ação robusta para abrir o PDF diretamente numa nova aba sem recarregar a tela atual
   const acaoClickPdf = temPdf 
     ? `window.open('${livro.pdf}', '_blank'); event.stopPropagation();` 
     : `event.stopPropagation();`;
@@ -130,7 +124,6 @@ function filtrar() {
   }
 }
 
-// Pills de categorias
 document.querySelectorAll(".pill").forEach((pill) => {
   pill.addEventListener("click", () => {
     document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
@@ -140,13 +133,12 @@ document.querySelectorAll(".pill").forEach((pill) => {
   });
 });
 
-// Barra de pesquisa
 document.getElementById("pesquisa")?.addEventListener("input", (e) => {
   termoBusca = e.target.value;
   filtrar();
 });
 
-// ── FAVORITOS (Ajustado para apontar para a coleção "usuarios") ──
+// ── TOGGLE FAVORITOS ──
 async function toggleFavorito(botao, id, titulo, autor, capa) {
   const user = auth.currentUser;
   if (!user) { alert("Faça login para favoritar livros."); return; }
@@ -169,15 +161,16 @@ window.toggleFavorito = toggleFavorito;
 async function carregarFavoritos() {
   const user = auth.currentUser;
   if (!user) return;
-  for (const livro of livros) {
-    const ref = doc(db, "usuarios", user.uid, "favoritos", livro.id);
+  for (const libro of livros) {
+    const ref = doc(db, "usuarios", user.uid, "favoritos", libro.id);
     const snap = await getDoc(ref);
-    if (snap.exists()) favoritosSet.add(livro.id);
+    if (snap.exists()) favoritosSet.add(libro.id);
   }
   filtrar();
 }
 
-// ── MODAL (Injeção correta das variáveis de capa e links de PDF) ──
+// ── CONTROLE DOS MODAIS MODIFICADO ──
+
 function abrirModal(id) {
   const livro = livros.find((l) => l.id === id);
   if (!livro) return;
@@ -214,6 +207,13 @@ function abrirModal(id) {
     pdfLink.removeAttribute("target");
     pdfLink.style.display = "none"; 
   }
+
+  // MODIFICAÇÃO AQUI: Atribui a função do clique dinamicamente ao botão de empréstimo
+  const btnEmp = document.getElementById("mBtnEmprestimo");
+  btnEmp.onclick = () => {
+    fecharModal(); // Fecha o de detalhes primeiro
+    abrirModalEmprestimo(livro.id, livro.titulo, livro.autor, livro.emoji);
+  };
   
   document.getElementById("modalBackdrop").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -226,7 +226,67 @@ function fecharModal() {
 }
 window.fecharModal = fecharModal;
 
-document.getElementById("modalBackdrop")?.addEventListener("click", (e) => {
-  if (e.target === e.currentTarget) fecharModal();
+// ── FUNÇÕES NOVAS PARA O MODAL DE EMPRÉSTIMO ──
+
+function abrirModalEmprestimo(idLivro, tituloLivro, autorLivro, emojiLivro) {
+  document.getElementById("modalLivroId").value = idLivro;
+  document.getElementById("modalLivroTitulo").textContent = tituloLivro;
+  document.getElementById("modalLivroAutor").textContent = autorLivro;
+  document.getElementById("modalLivroEmoji").textContent = emojiLivro || "📚";
+
+  // Preenche opcionalmente o nome do usuário se ele estiver logado
+  if (auth.currentUser && auth.currentUser.displayName) {
+    document.getElementById("modalNomeCompleto").value = auth.currentUser.displayName;
+  }
+  
+  document.getElementById("modalEmprestimo").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+window.abrirModalEmprestimo = abrirModalEmprestimo;
+
+function fecharModalEmprestimo() {
+  document.getElementById("modalEmprestimo").classList.remove("open");
+  document.body.style.overflow = "";
+  document.getElementById("formConfirmarEmprestimo").reset();
+}
+window.fecharModalEmprestimo = fecharModalEmprestimo;
+
+// Envio do formulário salvando na coleção "emprestimos" do Firestore
+document.getElementById("formConfirmarEmprestimo")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const user = auth.currentUser;
+  if (!user) { alert("Faça login para realizar um empréstimo."); return; }
+
+  const nome = document.getElementById("modalNomeCompleto").value;
+  const serie = document.getElementById("modalSerie").value;
+  const curso = document.getElementById("modalCurso").value;
+  const livroId = document.getElementById("modalLivroId").value;
+  const livroTitulo = document.getElementById("modalLivroTitulo").textContent;
+
+  try {
+    // Adiciona o pedido na coleção global de empréstimos
+    await addDoc(collection(db, "emprestimos"), {
+      userId: user.uid,
+      usuarioEmail: user.email,
+      alunoNome: nome,
+      salaTurma: `${serie} - ${curso}`,
+      livroId: livroId,
+      livroTitulo: livroTitulo,
+      status: "pendente",
+      dataPedido: serverTimestamp()
+    });
+
+    alert(`Sucesso! O livro "${livroTitulo}" foi solicitado com sucesso.`);
+    fecharModalEmprestimo();
+  } catch (error) {
+    console.error("Erro ao salvar empréstimo:", error);
+    alert("Houve um erro ao processar sua solicitação. Tente novamente.");
+  }
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharModal(); });
+
+// Fechar modais ao clicar no fundo
+document.getElementById("modalBackdrop")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharModal(); });
+document.getElementById("modalEmprestimo")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharModalEmprestimo(); });
+document.addEventListener("keydown", (e) => { 
+  if (e.key === "Escape") { fecharModal(); fecharModalEmprestimo(); } 
+});

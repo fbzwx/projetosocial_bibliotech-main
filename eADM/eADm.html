@@ -1,66 +1,130 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bibliotech | Gerenciar Livros</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="eADM.css" />
-  </head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibliotech | Gerenciar Empréstimos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="eADM.css" />
+</head>
 <body>
-    
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-logo">
-        <div class="icon"><i class="fa-solid fa-book-open"></i></div>
-        <span>bibliotech</span>
-      </div>
+  
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="icon"><i class="fa-solid fa-book-open"></i></div>
+      <span>bibliotech</span>
+    </div>
 
-      <div class="sidebar-role-container">
-        <span class="sidebar-role">Painel do Bibliotecário</span>
-      </div>
+    <div class="sidebar-role-container">
+      <span class="sidebar-role">Painel do Bibliotecário</span>
+    </div>
 
-      <nav>
-        <ul>
-          <li>
-            <a href="../dashboard/dADM.html">
-              <i class="fa-solid fa-chart-pie"></i>
-              <span class="nav-text">Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a href="../lADM/lADM.html">
-              <i class="fa-solid fa-book"></i>
-              <span class="nav-text">Livros</span>
-            </a>
-          </li>
-          <li class="active">
-            <a href="../eADM/eADm.html">
-              <i class="fa-solid fa-clock-rotate-left"></i>
-              <span class="nav-text">Empréstimos</span>
-            </a>
-          </li>
-          <li>
-            <a href="#usuarios">
+    <nav>
+      <ul>
+        <li>
+          <a href="../dashboard/dADM.html">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span class="nav-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="../lADM/lADM.html">
+            <i class="fa-solid fa-book"></i>
+            <span class="nav-text">Livros</span>
+          </a>
+        </li>
+        <li class="active">
+          <a href="../eADM/eADm.html">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span class="nav-text">Empréstimos</span>
+          </a>
+        </li>
+         <li>
+            <a href="../aADM/aADM.html">
               <i class="fa-solid fa-users"></i>
               <span class="nav-text">Anúncios</span>
             </a>
           </li>
-        </ul>
-      </nav>
+      </ul>
+    </nav>
 
-      <div class="user-profile">
-        <img id="fotoAdmin" src="../fotos/user-default.png" alt="Foto de Perfil" />
-        <div class="user-info">
-          <h4 id="nomeAdmin">Carregando...</h4>
-          <p>Bibliotecário</p>
-        </div>
-        <button class="btn-logout" id="logout" title="Sair">
-          <i class="fa-solid fa-right-from-bracket"></i>
-        </button>
+    <div class="user-profile">
+      <img id="fotoAdmin" src="../fotos/user-default.png" alt="Foto de Perfil" />
+      <div class="user-info">
+        <h4 id="nomeAdmin">Carregando...</h4>
+        <p>Bibliotecário</p>
       </div>
-    </aside>
+      <button class="btn-logout" id="logout" title="Sair">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="content-header">
+      <div class="header-title">
+        <h1>Controle de Empréstimos</h1>
+        <p>Gerencie, aprove ou finalize requisições de livros feitas pelos leitores.</p>
+      </div>
+    </header>
+
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon pending"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="metric-info">
+          <h3 id="countPendentes">0</h3>
+          <p>Pendentes</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon active"><i class="fa-solid fa-book-reader"></i></div>
+        <div class="metric-info">
+          <h3 id="countAtivos">0</h3>
+          <p>Em Andamento</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="inputPesquisa" placeholder="Buscar por leitor ou livro..." />
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="pendente">Pendentes</button>
+        <button class="filter-btn" data-filter="aprovado">Ativos</button>
+        <button class="filter-btn" data-filter="devolvido">Devolvidos</button>
+      </div>
+    </section>
+
+    <section class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Leitor</th>
+            <th>Livro</th>
+            <th>Data Solicitação</th>
+            <th>Status</th>
+            <th style="text-align: right;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyEmprestimos">
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              <i class="fa-solid fa-spinner fa-spin"></i> Carregando registros...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Mensagem de feedback</div>
+
+  <script src="./eADM.js" type="module"></script>
 </body>
 </html>
