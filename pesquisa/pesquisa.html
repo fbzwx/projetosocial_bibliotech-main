@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibliotech | Pesquisa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="pesquisa.css" />
+</head>
+<body>
+
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon"><i class="fa-solid fa-book-open"></i></div>
+    <span>bibliotech</span>
+  </div>
+  <nav>
+    <ul>
+      <li>
+        <a href="../index.html">
+          <i class="fa-solid fa-house"></i>
+          <span class="nav-text">Início</span>
+        </a>
+      </li>
+      <li class="active">
+        <a href="#">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="nav-text">Pesquisa</span>
+        </a>
+      </li>
+      <li>
+        <a href="../catalogo/catalogo.html">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="nav-text">Catálogo</span>
+        </a>
+      </li>
+    </ul>
+
+    <ul>
+      <li>
+        <a href="../favoritos/favoritos.html">
+          <i class="fa-solid fa-star"></i>
+          <span class="nav-text">Favoritos</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-user">
+    <img id="fotoUsuario" src="https://api.dicebear.com/7.x/initials/svg?seed=BT&backgroundColor=white&textColor=38b26f" alt="Usuário" />
+    <div class="user-info">
+      <p id="nomeUsuario">Carregando...</p>
+      <span>Conta ativa</span>
+    </div>
+  </div>
+</aside>
+
+
+<main class="main">
+
+  
+  <div class="search-hero">
+    <h1>Pesquisar <em>livros</em></h1>
+    <p>Encontre obras clássicas da literatura brasileira por título, autor ou categoria.</p>
+
+    <div class="hero-search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="pesquisa" placeholder="Buscar por título ou autor..." autocomplete="off" />
+      <button class="search-submit">Buscar</button>
+    </div>
+  </div>
+
+  
+  <div class="toolbar">
+    <div class="filter-pills">
+      <button class="pill active" data-cat="todos">Todos</button>
+      <button class="pill" data-cat="romance">Romance</button>
+      <button class="pill" data-cat="conto">Conto</button>
+      <button class="pill" data-cat="realismo">Realismo</button>
+      <button class="pill" data-cat="regionalismo">Regionalismo</button>
+    </div>
+    <span class="results-count" id="contagem">8 livros</span>
+  </div>
+
+  
+  <div class="catalog-body">
+    <div class="books-grid" id="grid"></div>
+    <div class="empty-state" id="vazio">
+      <i class="fa-solid fa-book-open"></i>
+      <h3>Nenhum livro encontrado</h3>
+      <p>Tente buscar por outro título ou autor.</p>
+    </div>
+  </div>
+</main>
+
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="mTitle"></h2>
+      <button class="modal-close" onclick="fecharModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <img id="mCover" class="modal-cover" src="" alt=""
+        onerror="this.style.display='none'; document.getElementById('mCoverFallback').style.display='flex'" />
+      <div class="modal-cover-placeholder" id="mCoverFallback" style="display:none">📚</div>
+      <div class="modal-details">
+        <div class="modal-meta">
+          <span class="category-badge" id="mBadge"></span>
+        </div>
+        <h3 id="mTitleDetail"></h3>
+        <p class="modal-author" id="mAuthor"></p>
+        <p class="modal-desc" id="mDesc"></p>
+        <div class="modal-actions">
+          <a id="mPdfLink" href="#" target="_blank" class="btn btn-primary">
+            <i class="fa-solid fa-file-pdf"></i> Ler agora (PDF)
+          </a>
+          <button class="btn btn-outline">
+            <i class="fa-solid fa-hand-holding-heart"></i> Solicitar empréstimo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="pesquisa.js"></script>
+</body>
+</html>

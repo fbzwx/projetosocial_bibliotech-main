@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bibliotech | Gerenciar Livros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="lADM.css" />
+  </head>
+  <body>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="icon"><i class="fa-solid fa-book-open"></i></div>
+        <span>bibliotech</span>
+      </div>
+
+      <div class="sidebar-role-container">
+        <span class="sidebar-role">Painel do Bibliotecário</span>
+      </div>
+
+      <nav>
+        <ul>
+          <li>
+            <a href="../dashboard/dADM.html">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span class="nav-text">Dashboard</span>
+            </a>
+          </li>
+          <li class="active">
+            <a href="../lADM/lADM.html">
+              <i class="fa-solid fa-book"></i>
+              <span class="nav-text">Livros</span>
+            </a>
+          </li>
+          <li>
+            <a href="../eADM/eADm.html">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span class="nav-text">Empréstimos</span>
+            </a>
+          </li>
+          <li>
+            <a href="#usuarios">
+              <i class="fa-solid fa-users"></i>
+              <span class="nav-text">Anúncios</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="user-profile">
+        <img id="fotoAdmin" src="../fotos/user-default.png" alt="Foto de Perfil" />
+        <div class="user-info">
+          <h4 id="nomeAdmin">Carregando...</h4>
+          <p>Bibliotecário</p>
+        </div>
+        <button class="btn-logout" id="logout" title="Sair">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <div>
+          <h1>Gestão de Livros</h1>
+          <p class="subtitle">Administre os livros do banco de dados</p>
+        </div>
+        <button class="btn-primary" id="btnAdicionarLivro">
+          <i class="fa-solid fa-plus"></i> Adicionar Livro
+        </button>
+      </header>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="buscaLivro" placeholder="Pesquisar por título ou autor..." />
+        </div>
+        <div id="contagemLivros" class="contagem-label">0 livros visíveis</div>
+      </div>
+
+      <div class="books-admin-grid" id="gridLivros"></div>
+    </main>
+
+    <div class="modal-overlay" id="modalLivro">
+      <div class="modal-card modal-large">
+
+        <div class="modal-header">
+          <h3 id="modalLivroTitulo"><i class="fa-solid fa-plus"></i> Adicionar Livro</h3>
+          <button class="modal-close" id="btnFecharModal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group flex-3">
+              <label>Título do Livro *</label>
+              <input type="text" id="livTitulo" placeholder="Ex: Dom Casmurro" />
+            </div>
+            <div class="form-group flex-1">
+              <label>Emoji Ícone</label>
+              <input type="text" id="livEmoji" placeholder="📚" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Autor *</label>
+              <input type="text" id="livAutor" placeholder="Ex: Machado de Assis" />
+            </div>
+            <div class="form-group flex-1">
+              <label>Gênero / Categoria *</label>
+              <select id="livCategoria">
+                <option value="">Selecione...</option>
+                <option value="fantasia">Fantasia</option>
+                <option value="ficcao">Ficção Científica</option>
+                <option value="romance">Romance</option>
+                <option value="terror">Terror / Suspense</option>
+                <option value="biografia">Biografia</option>
+                <option value="historia">História</option>
+                <option value="conto">Conto</option>
+                <option value="poesia">Poesia</option>
+                <option value="regionalismo">Regionalismo</option>
+                <option value="realismo">Realismo</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <i class="fa-solid fa-image" style="color:var(--green);margin-right:6px"></i>
+              Imagem da Capa
+              <span class="upload-badge">Cloudinary</span>
+            </label>
+            <input type="file" id="livCapaFile" accept="image/*" style="display:none" />
+            <div class="upload-zone" id="zonaCapaPreview"></div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <i class="fa-solid fa-file-pdf" style="color:var(--red);margin-right:6px"></i>
+              Arquivo do Livro (PDF)
+              <span class="upload-badge">Cloudinary</span>
+            </label>
+            <input type="file" id="livPdfFile" accept=".pdf" style="display:none" />
+            <div class="upload-zone" id="zonaPdfPreview"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Descrição / Resumo *</label>
+            <textarea id="livDescricao" rows="4" placeholder="Escreva uma breve sinopse do livro..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-ghost" id="btnCancelarModal">Cancelar</button>
+          <button class="btn-primary" id="btnSalvarLivro">
+            <i class="fa-solid fa-check"></i> Salvar Livro
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="lADM.js"></script>
+  </body>
+</html>
