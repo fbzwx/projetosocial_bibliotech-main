@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bibliotech | Painel ADM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="dADM.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id=\"sidebar\">
+  <div class="sidebar-logo">
+    <div class="icon"><i class="fa-solid fa-book-open"></i></div>
+    <span>bibliotech</span>
+  </div>
+  
+  <div class="sidebar-role-container">
+    <span class="sidebar-role">Painel do Bibliotecário</span>
+  </div>
+
+  <nav>
+    <ul>
+      <li class="active">
+        <a href="#dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span class="nav-text">Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="../lADM/lADM.html">
+          <i class="fa-solid fa-book"></i>
+          <span class="nav-text">Livros</span>
+        </a>
+      </li>
+      <li>
+        <a href="../eADM/eADm.html">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span class="nav-text">Empréstimos</span>
+        </a>
+      </li>
+      <li>
+        <a href="#usuarios">
+          <i class="fa-solid fa-users"></i>
+          <span class="nav-text">Anúncios</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <div class="user-profile">
+  <img id="fotoAdmin" src="../fotos/user-default.png" alt="Foto de Perfil" />
+  <div class="user-info">
+    <h4 id="nomeAdmin">Carregando...</h4>
+    <p>Bibliotecário</p>
+  </div>
+  <button class="btn-logout" id="logout" title="Sair" style="background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; margin-left: auto; font-size: 16px;">
+    <i class="fa-solid fa-right-from-bracket"></i>
+  </button>
+</div>
+</aside>
+
+    <main class="main-content">
+      <section class="section active" id="sec-dashboard">
+        <header class="content-header">
+          <div class="header-title">
+            <h2>Visão Geral</h2>
+            <p>Estatísticas e atividades em tempo real</p>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+            <div class="stat-info">
+              <h3><span id="statTotalLivros">0</span></h3>
+              <p>Livros Cadastrados</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon active">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="statAtivos">0</h3>
+              <p>Empréstimos Ativos</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon danger">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="statAtraso">0</h3>
+              <p>Em atraso</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon info">
+              <i class="fa-solid fa-bullhorn"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="statAnuncios">0</h3>
+              <p>Comunicados</p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="dashboard-split"
+          style="
+            margin-top: 32px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+          "
+        >
+          <div
+            class="panel-card"
+            style="
+              background: #fff;
+              padding: 24px;
+              border-radius: 16px;
+              border: 1px solid var(--border);
+            "
+          >
+            <h3 style="margin-bottom: 16px">
+              <i class="fa-solid fa-history"></i> Atividades Recentes
+            </h3>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Leitor</th>
+                    <th>Livro</th>
+                    <th>Data Pedido</th>
+                    <th>Status</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRecentes"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div
+            class="panel-card"
+            style="
+              background: #fff;
+              padding: 24px;
+              border-radius: 16px;
+              border: 1px solid var(--border);
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              align-items: center;
+              text-align: center;
+            "
+          >
+            <div class="quick-access-section">
+  <h3>Acesso Rápido</h3>
+  <div class="quick-access-grid">
+    <button class="btn-quick livro" onclick="abrirModal('modalLivro')">
+      <div class="icon-box"><i class="fa-solid fa-plus"></i></div>
+      <div class="text-box">
+        <h4>Novo Livro</h4>
+        <p>Adicionar obra ao acervo</p>
+      </div>
+    </button>
+
+    <button class="btn-quick anuncio" onclick="abrirModal('modalAnuncio')">
+      <div class="icon-box"><i class="fa-solid fa-bullhorn"></i></div>
+      <div class="text-box">
+        <h4>Fazer Anúncio</h4>
+        <p>Enviar um email para os alunos</p>
+      </div>
+    </button>
+
+    <button class="btn-quick emprestimo" onclick="abrirModal('modalEmprestimo')">
+      <div class="icon-box"><i class="fa-solid fa-hand-holding-heart"></i></div>
+      <div class="text-box">
+        <h4>Fazer Empréstimo</h4>
+        <p>Registrar uma nova saída</p>
+      </div>
+    </button>
+  </div>
+</div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-livros">
+        <header class="content-header">
+          <div class="header-title">
+            <h2>Gerenciamento do Acervo</h2>
+            <p id="contagemLivros">0 livros</p>
+          </div>
+          <button class="btn-primary" onclick="abrirModalLivro()">
+            <i class="fa-solid fa-plus"></i> Adicionar Livro
+          </button>
+        </header>
+
+        <div class="search-bar-container" style="margin-bottom: 24px">
+          <input
+            type="text"
+            id="buscaLivro"
+            placeholder="Pesquisar por título ou autor..."
+            style="
+              width: 100%;
+              padding: 12px;
+              border-radius: 8px;
+              border: 1px solid var(--border);
+              font-family: inherit;
+            "
+          />
+        </div>
+
+        <div class="books-admin-grid" id="gridLivros"></div>
+      </section>
+
+      <section class="section" id="sec-emprestimos">
+        <header class="content-header">
+          <div class="header-title">
+            <h2>Controle de Empréstimos</h2>
+            <p>Gerencie requisições, devoluções e atrasos</p>
+          </div>
+          <button class="btn-primary" onclick="abrirModalEmprestimo()">
+            <i class="fa-solid fa-plus"></i> Registrar Saída
+          </button>
+        </header>
+
+        <div
+          class="filter-bar"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+          "
+        >
+          <div class="filter-pills" style="display: flex; gap: 8px">
+            <button
+              class="pill active"
+              data-status="todos"
+              onclick="filtrarEmprestimos(this)"
+            >
+              Todos
+            </button>
+            <button
+              class="pill"
+              data-status="pendente"
+              onclick="filtrarEmprestimos(this)"
+            >
+              Pendentes
+            </button>
+            <button
+              class="pill"
+              data-status="ativo"
+              onclick="filtrarEmprestimos(this)"
+            >
+              Ativos
+            </button>
+            <button
+              class="pill"
+              data-status="atrasado"
+              onclick="filtrarEmprestimos(this)"
+            >
+              Em Atraso
+            </button>
+            <button
+              class="pill"
+              data-status="devolvido"
+              onclick="filtrarEmprestimos(this)"
+            >
+              Devolvidos
+            </button>
+          </div>
+          <input
+            type="text"
+            id="buscaEmprestimo"
+            placeholder="Buscar por leitor ou livro..."
+            style="
+              padding: 10px 16px;
+              border-radius: 8px;
+              border: 1px solid var(--border);
+              min-width: 260px;
+            "
+          />
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Leitor</th>
+                <th>E-mail</th>
+                <th>Livro</th>
+                <th>Data Empréstimo</th>
+                <th>Data Devolução</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyEmprestimos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-anuncios">
+        <header class="content-header">
+          <div class="header-title">
+            <h2>Comunicados e Avisos</h2>
+            <p>
+              Publique mensagens informativas diretamente no feed dos leitores
+            </p>
+          </div>
+          <button class="btn-primary" onclick="abrirModalAnuncio()">
+            <i class="fa-solid fa-bullhorn"></i> Criar Comunicado
+          </button>
+        </header>
+
+        <div class="anuncios-list" id="listaAnuncios"></div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="modalLivro">
+      <div class="modal" style="max-width: 550px">
+        <div class="modal-header">
+          <h3 id="modalLivroTitulo">
+            <i class="fa-solid fa-book"></i> Adicionar Livro
+          </h3>
+          <button class="modal-close" onclick="fecharModal('modalLivro')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Título do Livro *</label>
+            <input type="text" id="livTitulo" placeholder="Ex: Dom Casmurro" />
+          </div>
+          <div class="form-group">
+            <label>Autor *</label>
+            <input
+              type="text"
+              id="livAutor"
+              placeholder="Ex: Machado de Assis"
+            />
+          </div>
+          <div class="form-group">
+            <label>Categoria *</label>
+            <select id="livCategoria">
+              <option value="">Selecione uma categoria</option>
+              <option value="romance">Romance</option>
+              <option value="conto">Conto</option>
+              <option value="poesia">Poesia</option>
+              <option value="terror">Terror</option>
+              <option value="historia">História</option>
+              <option value="outros">Outros / Geral</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Capa do Livro (Anexar Foto) *</label>
+            <input type="file" id="livCapaFile" accept="image/*" />
+            <input type="hidden" id="livCapaUrl" />
+          </div>
+          <div class="form-group">
+            <label>Arquivo do Livro (Anexar PDF) *</label>
+            <input type="file" id="livPdfFile" accept=".pdf" />
+            <input type="hidden" id="livPdfUrl" />
+          </div>
+          <div class="form-group">
+            <label>Emoji Representativo (Opcional)</label>
+            <input
+              type="text"
+              id="livEmoji"
+              placeholder="Ex: 👁️"
+              maxlength="2"
+            />
+          </div>
+          <div class="form-group">
+            <label>Sinopse / Descrição *</label>
+            <textarea
+              id="livDescricao"
+              rows="4"
+              placeholder="Escreva um resumo do livro..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="fecharModal('modalLivro')">
+            Cancelar
+          </button>
+          <button class="btn-primary" onclick="salvarLivro()">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar Livro
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalEmprestimo">
+      <div class="modal">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-plus"></i> Novo Registro de Saída</h3>
+          <button class="modal-close" onclick="fecharModal('modalEmprestimo')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nome do Leitor *</label>
+            <input type="text" id="empNome" placeholder="Ex: Carlos Silva" />
+          </div>
+          <div class="form-group">
+            <label>E-mail do Leitor *</label>
+            <input
+              type="email"
+              id="empEmail"
+              placeholder="Ex: carlos@email.com"
+            />
+          </div>
+          <div class="form-group">
+            <label>Livro Solicitado *</label>
+            <select id="empLivro"></select>
+          </div>
+          <div class="form-group">
+            <label>Data Limite para Devolução *</label>
+            <input type="date" id="empDevolucao" />
+          </div>
+          <div class="form-group">
+            <label>Status Inicial</label>
+            <select id="empStatus">
+              <option value="ativo">Ativo (Entregue em mãos)</option>
+              <option value="pendente">Pendente (Reserva de Balcão)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="fecharModal('modalEmprestimo')">
+            Cancelar
+          </button>
+          <button class="btn-primary" onclick="salvarEmprestimo()">
+            <i class="fa-solid fa-check"></i> Finalizar Registro
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalAnuncio">
+      <div class="modal">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-bullhorn"></i> Criar Novo Comunicado</h3>
+          <button class="modal-close" onclick="fecharModal('modalAnuncio')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Título do Comunicado *</label>
+            <input
+              type="text"
+              id="anuTitulo"
+              placeholder="Ex: Biblioteca fechada no feriado"
+            />
+          </div>
+          <div class="form-group">
+            <label>Mensagem / Conteúdo *</label>
+            <textarea
+              id="anuMensagem"
+              rows="4"
+              placeholder="Descreva os detalhes do aviso..."
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label>Categoria de Alerta</label>
+            <select id="anuTipo">
+              <option value="info">ℹ️ Informativo (azul)</option>
+              <option value="aviso">⚠️ Aviso Importante (amarelo)</option>
+              <option value="evento">🎉 Evento / Novidades (verde)</option>
+              <option value="urgente">🚨 Urgente (vermelho)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expiração do Comunicado</label>
+            <input type="date" id="anuExpira" />
+            <small style="color: var(--text-muted)"
+              >Ficará visível permanentemente se deixar vazio.</small
+            >
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="fecharModal('modalAnuncio')">
+            Cancelar
+          </button>
+          <button class="btn-primary" onclick="salvarAnuncio()">
+            <i class="fa-solid fa-check"></i> Publicar Feed
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">Notificação</div>
+
+    <script type="module" src="dADM.js"></script>
+  </body>
+</html>

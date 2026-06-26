@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibliotech | Gerenciar Empréstimos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="eADM.css" />
+</head>
+<body>
+  
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="icon"><i class="fa-solid fa-book-open"></i></div>
+      <span>bibliotech</span>
+    </div>
+
+    <div class="sidebar-role-container">
+      <span class="sidebar-role">Painel do Bibliotecário</span>
+    </div>
+
+    <nav>
+      <ul>
+        <li>
+          <a href="../dashboard/dADM.html">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span class="nav-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="../lADM/lADM.html">
+            <i class="fa-solid fa-book"></i>
+            <span class="nav-text">Livros</span>
+          </a>
+        </li>
+        <li class="active">
+          <a href="#">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span class="nav-text">Empréstimos</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-user">
+      <img id="fotoAdmin" src="https://api.dicebear.com/7.x/initials/svg?seed=Admin&backgroundColor=2c9458&textColor=white" alt="Admin" />
+      <div class="user-info">
+        <p id="nomeAdmin">Administrador</p>
+        <button id="logout" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="main-header">
+      <div>
+        <h1>Controle de <em>Empréstimos</em></h1>
+        <p>Aprove solicitações, controle devoluções e verifique os prazos da biblioteca.</p>
+      </div>
+    </header>
+
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon" style="background: #fffbeb; color: #b45309;"><i class="fa-solid fa-clock"></i></div>
+        <div class="metric-info">
+          <h3 id="countPendentes">0</h3>
+          <p>Pedidos Pendentes</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background: #e8f8ee; color: var(--green-dark);"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="metric-info">
+          <h3 id="countAtivos">0</h3>
+          <p>Em Andamento</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="inputPesquisa" placeholder="Buscar por leitor ou livro..." />
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="pendente">Pendentes</button>
+        <button class="filter-btn" data-filter="aprovado">Ativos</button>
+        <button class="filter-btn" data-filter="devolvido">Devolvidos</button>
+      </div>
+    </section>
+
+    <section class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Leitor</th>
+            <th>Livro</th>
+            <th>Data Solicitação</th>
+            <th>Status</th>
+            <th style="text-align: right;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyEmprestimos">
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              <i class="fa-solid fa-spinner fa-spin"></i> Carregando registros...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalAprovarEmprestimo">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-calendar-check"></i> Processar Empréstimo</h2>
+        <button class="modal-close" onclick="fecharModalAprovação()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="modal-body-formulario">
+        <form id="formProcessar">
+          <input type="hidden" id="adminPedidoId" />
+          
+          <p class="modal-instruction-text">
+            Avaliar pedido do livro: <strong id="adminLivroNome">...</strong> para o aluno <strong id="adminAlunoNome">...</strong>.
+          </p>
+
+          <div class="modal-input-group">
+            <label>O exemplar físico está disponível?</label>
+            <select id="adminDisponivel" required>
+              <option value="sim" selected>Sim, exemplar disponível na estante</option>
+              <option value="nao">Não, todos os exemplares estão ocupados</option>
+            </select>
+          </div>
+
+          <div class="modal-input-group">
+            <label for="adminDataDevolucao">Data de Devolução</label>
+            <input type="date" id="adminDataDevolucao" required />
+          </div>
+
+          <div class="modal-footer-actions">
+            <button type="button" class="btn-action return" onclick="fecharModalAprovação()">Cancelar</button>
+            <button type="submit" class="btn-action approve">
+              <i class="fa-solid fa-square-check"></i> Finalizar Registro
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Operação realizada com sucesso!</div>
+
+  <style>
+    .modal-backdrop {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 999;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--card-bg); width: 90%; max-width: 460px;
+      border-radius: var(--radius); padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+      transform: translateY(20px); transition: transform 0.25s ease;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .modal-header h2 { font-size: 18px; font-weight: 700; color: var(--green-dark); display: flex; align-items: center; gap: 8px; }
+    .modal-close { background: transparent; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; }
+    .modal-instruction-text { font-size: 14px; margin-bottom: 18px; color: #374151; line-height: 1.4; }
+    .modal-input-group { margin-bottom: 16px; }
+    .modal-input-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .modal-input-group select, .modal-input-group input {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-family: inherit; font-size: 14px; background: var(--bg); color: var(--text); outline: none; transition: 0.2s;
+    }
+    .modal-input-group select:focus, .modal-input-group input:focus { border-color: var(--green); background: #fff; }
+    .modal-footer-actions { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 20px; }
+  </style>
+
+  <script type="module" src="./eADM.js"></script>
+</body>
+</html>
